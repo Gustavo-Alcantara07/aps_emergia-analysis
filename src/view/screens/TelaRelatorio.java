@@ -33,7 +33,11 @@ public class TelaRelatorio extends JPanel {
                 "Histórico de Cálculo por Tipo",
                 "Tipo",
                 "Emergia (sej)",
-                dataset
+                dataset,
+                org.jfree.chart.plot.PlotOrientation.VERTICAL,
+                true,
+                true,
+                false
         );
 
         ChartPanel painelGrafico = new ChartPanel(grafico);

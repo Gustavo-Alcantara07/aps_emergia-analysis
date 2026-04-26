@@ -1,8 +1,7 @@
 <component name="libraryTable">
-  <library name="jfree.jcommon" type="repository">
-    <properties maven-id="org.jfree:jcommon:1.0.24" />
+  <library name="jfree.jcommon">
     <CLASSES>
-      <root url="jar://$MAVEN_REPOSITORY$/org/jfree/jcommon/1.0.24/jcommon-1.0.24.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/jfreechart-1.2.2.1.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES />

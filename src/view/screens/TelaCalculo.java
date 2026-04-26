@@ -1,6 +1,5 @@
 package view.screens;
 
-import model.ConectarBD;
 import model.SessaoHistorico;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -9,8 +8,7 @@ import org.jfree.data.category.DefaultCategoryDataset;
 
 import javax.swing.*;
 import java.awt.*;
-import java.sql.*;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class TelaCalculo extends JPanel {
@@ -18,7 +16,7 @@ public class TelaCalculo extends JPanel {
     private JTextField campoQuantidade;
     private JTextArea log;
     private DefaultCategoryDataset dataset;
-    private Map<String, InsumoInfo> mapaInsumos = new HashMap<>();
+    private final Map<String, InsumoInfo> mapaInsumos = new LinkedHashMap<>();
 
     private double totalR = 0;
     private double totalN = 0;
@@ -31,15 +29,13 @@ public class TelaCalculo extends JPanel {
         JLabel titulo = new JLabel("CALCULADORA DE EMERGIA", SwingConstants.CENTER);
         titulo.setFont(new Font("SansSerif", Font.BOLD, 26));
         titulo.setForeground(Color.WHITE);
-        add(titulo, BorderLayout.NORTH);
 
-        // Painel lateral de entrada
         JPanel painelEntrada = new JPanel(new GridLayout(4, 1, 10, 10));
         painelEntrada.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         painelEntrada.setBackground(new Color(30, 30, 30));
 
         comboInsumos = new JComboBox<>();
-        carregarInsumosDoBanco();
+        carregarInsumos();
 
         campoQuantidade = new JTextField();
 
@@ -52,11 +48,11 @@ public class TelaCalculo extends JPanel {
         painelEntrada.add(campoQuantidade);
 
         JPanel painelTopo = new JPanel(new BorderLayout());
+        painelTopo.add(titulo, BorderLayout.NORTH);
         painelTopo.add(painelEntrada, BorderLayout.CENTER);
         painelTopo.add(btnCalcular, BorderLayout.EAST);
         add(painelTopo, BorderLayout.NORTH);
 
-        // Dataset do gráfico
         dataset = new DefaultCategoryDataset();
         atualizarGrafico();
 
@@ -64,12 +60,15 @@ public class TelaCalculo extends JPanel {
                 "Distribuição de Emergia por Tipo",
                 "Tipo",
                 "Emergia (seJ)",
-                dataset
+                dataset,
+                org.jfree.chart.plot.PlotOrientation.VERTICAL,
+                true,
+                true,
+                false
         );
         ChartPanel painelGrafico = new ChartPanel(grafico);
         add(painelGrafico, BorderLayout.CENTER);
 
-        // Área de log
         log = new JTextArea(8, 40);
         log.setEditable(false);
         JScrollPane scroll = new JScrollPane(log);
@@ -77,23 +76,25 @@ public class TelaCalculo extends JPanel {
         add(scroll, BorderLayout.SOUTH);
     }
 
-    private void carregarInsumosDoBanco() {
-        try (Connection con = ConectarBD.connect("database/dados_emergia.db");
-             PreparedStatement stmt = con.prepareStatement("SELECT nome, sej, tipo_id, unidade FROM insumos_emergia");
-             ResultSet rs = stmt.executeQuery()) {
+    private void carregarInsumos() {
+        mapaInsumos.put("Solar",                    new InsumoInfo(1.00e+00, 1, "J"));
+        mapaInsumos.put("Água de chuva",            new InsumoInfo(1.50e+05, 1, "kg"));
+        mapaInsumos.put("Vento (para secagem)",     new InsumoInfo(3.00e+03, 1, "J"));
+        mapaInsumos.put("Água subterrânea",         new InsumoInfo(4.10e+05, 2, "kg"));
+        mapaInsumos.put("Grãos de milho",           new InsumoInfo(8.50e+04, 2, "kg"));
+        mapaInsumos.put("Grãos de soja",            new InsumoInfo(1.20e+05, 2, "kg"));
+        mapaInsumos.put("Grãos de trigo",           new InsumoInfo(9.50e+04, 2, "kg"));
+        mapaInsumos.put("Nitrogênio (N)",           new InsumoInfo(4.10e+09, 3, "kg"));
+        mapaInsumos.put("Fósforo (P2O5)",           new InsumoInfo(1.70e+10, 3, "kg"));
+        mapaInsumos.put("Potássio (K2O)",           new InsumoInfo(8.50e+09, 3, "kg"));
+        mapaInsumos.put("Diesel",                   new InsumoInfo(6.60e+04, 3, "litro"));
+        mapaInsumos.put("Gasolina",                 new InsumoInfo(5.80e+04, 3, "litro"));
+        mapaInsumos.put("Óleo lubrificante",        new InsumoInfo(2.00e+05, 3, "litro"));
+        mapaInsumos.put("Mão-de-obra agrícola",     new InsumoInfo(2.00e+06, 3, "hora"));
+        mapaInsumos.put("Eletricidade (média BR)",  new InsumoInfo(2.50e+05, 3, "kWh"));
 
-            while (rs.next()) {
-                String nome = rs.getString("nome");
-                double sej = rs.getDouble("sej");
-                int tipo = rs.getInt("tipo_id");
-                String unidade = rs.getString("unidade");
-
-                comboInsumos.addItem(nome);
-                mapaInsumos.put(nome, new InsumoInfo(sej, tipo, unidade));
-            }
-
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Erro ao carregar insumos: " + e.getMessage());
+        for (String nome : mapaInsumos.keySet()) {
+            comboInsumos.addItem(nome);
         }
     }
 
@@ -119,7 +120,6 @@ public class TelaCalculo extends JPanel {
                 case 3 -> totalF += emergia;
             }
 
-            // Salvar no histórico
             SessaoHistorico.registrar(nomeSelecionado, qtd, insumo.unidade, emergia, tipoParaTexto(insumo.tipoId));
 
             log.append(String.format("Insumo: %s | Quantidade: %.2f %s | Emergia: %.2e sej | Tipo: %s\n",
@@ -127,9 +127,8 @@ public class TelaCalculo extends JPanel {
 
             atualizarGrafico();
 
-
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Informe uma quantidade numérica válida.");
+            JOptionPane.showMessageDialog(this, "Informe uma quantidade numérica válida e maior que zero.");
         }
     }
 
@@ -149,7 +148,6 @@ public class TelaCalculo extends JPanel {
         };
     }
 
-    // Classe para armazenar dados dos insumos
     private static class InsumoInfo {
         double sej;
         int tipoId;

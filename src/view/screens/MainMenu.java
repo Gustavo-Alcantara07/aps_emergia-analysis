@@ -30,24 +30,22 @@ public class MainMenu extends JFrame {
             "<html><center><i>\"A emergia é a energia usada direta e indiretamente para produzir um serviço ou produto.\"</i><br>— Ortega, 2005.</center></html>"
     };
 
-    public MainMenu(String usuario) {
+    public MainMenu() {
         super("Menu Principal");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setExtendedState(MAXIMIZED_BOTH);
-        iniciarComponentes(usuario);
+        iniciarComponentes();
     }
 
-    private void iniciarComponentes(String usuario) {
+    private void iniciarComponentes() {
         menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
         menuPanel.setBackground(Color.decode("#2C2F33"));
 
-        JPanel painelUsuario = criarPainelUsuario(usuario);
         JPanel painelBotoes = criarPainelBotoes();
         JPanel carrossel = criarCarrossel();
         JPanel painelSair = criarPainelSair();
 
-        menuPanel.add(painelUsuario);
         menuPanel.add(painelBotoes);
         menuPanel.add(carrossel);
         menuPanel.add(painelSair);
@@ -61,34 +59,6 @@ public class MainMenu extends JFrame {
         add(splitPane);
 
         iniciarCarrossel();
-    }
-
-    private JPanel criarPainelUsuario(String usuario) {
-        JPanel painel = new JPanel();
-        painel.setOpaque(false);
-        painel.setLayout(new BoxLayout(painel, BoxLayout.Y_AXIS));
-        painel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
-
-        JPanel linha = new JPanel();
-        linha.setOpaque(false);
-        linha.setLayout(new BoxLayout(linha, BoxLayout.X_AXIS));
-
-        ImageIcon icone = new ImageIcon(getClass().getResource("/view/resources/imagens/Logo_User.png"));
-        Image imagemRedimensionada = icone.getImage().getScaledInstance(35, 35, Image.SCALE_SMOOTH);
-        JLabel labelIcone = new JLabel(new ImageIcon(imagemRedimensionada));
-        JLabel labelUsuario = new JLabel(usuario);
-        labelUsuario.setFont(new Font("Dialog", Font.BOLD, 16));
-        labelUsuario.setForeground(Color.WHITE);
-        labelUsuario.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
-
-        linha.add(Box.createRigidArea(new Dimension(20, 0)));
-        linha.add(labelIcone);
-        linha.add(labelUsuario);
-
-        painel.add(linha);
-        painel.add(Box.createVerticalStrut(20)); // <- espaçamento extra abaixo
-
-        return painel;
     }
 
     private JPanel criarPainelBotoes() {
@@ -185,23 +155,14 @@ public class MainMenu extends JFrame {
         botaoSair.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         botaoSair.addActionListener(e -> {
-            String[] opcoes = {"Fechar o sistema", "Voltar ao login"};
-            int escolha = JOptionPane.showOptionDialog(
+            int escolha = JOptionPane.showConfirmDialog(
                     this,
-                    "Deseja realmente sair?",
+                    "Deseja realmente fechar o sistema?",
                     "Sair",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    opcoes,
-                    opcoes[1]
+                    JOptionPane.YES_NO_OPTION
             );
-
-            if (escolha == 0) {
-                System.exit(0); // fechar sistema
-            } else if (escolha == 1) {
-                dispose();
-                new TelaLogin().setVisible(true); // voltar para login
+            if (escolha == JOptionPane.YES_OPTION) {
+                System.exit(0);
             }
         });
 
@@ -236,29 +197,34 @@ public class MainMenu extends JFrame {
         contentPanel.removeAll();
         contentPanel.add(new TelaInicio(), BorderLayout.CENTER);
         contentPanel.revalidate();
+        contentPanel.repaint();
     }
 
     private void mostrarPaginaConceito() {
         contentPanel.removeAll();
         contentPanel.add(new TelaConceito(), BorderLayout.CENTER);
         contentPanel.revalidate();
+        contentPanel.repaint();
     }
 
     private void mostrarPaginaRelatorio() {
         contentPanel.removeAll();
         contentPanel.add(new TelaRelatorio(), BorderLayout.CENTER);
         contentPanel.revalidate();
+        contentPanel.repaint();
     }
 
     private void mostrarPaginaMetodologia() {
         contentPanel.removeAll();
         contentPanel.add(new TelaMetodologia(), BorderLayout.CENTER);
         contentPanel.revalidate();
+        contentPanel.repaint();
     }
 
     private void mostrarPaginaCalculo() {
         contentPanel.removeAll();
         contentPanel.add(new TelaCalculo(), BorderLayout.CENTER);
         contentPanel.revalidate();
+        contentPanel.repaint();
     }
 }
